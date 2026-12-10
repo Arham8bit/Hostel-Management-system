@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My Complaints{% endblock %}
+{% block content %}
+<div class="row"><div><h1>My Complaints</h1><p class="sub">Track the status of everything you reported</p></div>
+<a class="btn" href="/student/complaints/new">+ New complaint</a></div>
+
+{% for c in complaints %}
+<div class="card">
+  <div class="row">
+    <strong>#{{ c.complaint_id }} &middot; {{ c.category }} &middot; Room {{ c.room_number }}</strong>
+    <span class="badge {{ 'ok' if c.status in ('Resolved','Closed') else ('bad' if c.status == 'Reopened' else 'warn') }}">{{ c.status }}</span>
+  </div>
+  <p>{{ c.description }}</p>
+  <p class="muted">Priority: {{ c.priority }} &middot; Submitted {{ c.submitted_at.strftime('%d %b %Y, %I:%M %p') }}
+    {% if c.assigned_to %} &middot; Assigned to {{ c.assigned_to }}{% endif %}
+    {% if c.resolved_at %} &middot; Resolved {{ c.resolved_at.strftime('%d %b %Y, %I:%M %p') }}{% endif %}</p>
+
+  {% if c.status == 'Closed' and c.satisfaction_rating %}
+    <p>Your rating: <span class="stars">{{ '&#9733;'|safe * c.satisfaction_rating }}{{ '&#9734;'|safe * (5 - c.satisfaction_rating) }}</span>
+       {% if c.feedback_comment %}&mdash; "{{ c.feedback_comment }}"{% endif %}</p>
+  {% elif c.status == 'Resolved' %}
+    <div class="inline">
+      <form method="post" action="/student/complaints/{{ c.complaint_id }}/rate" class="inline">
+        <select name="rating" class="small-sel" required>
+          <option value="">Rating 1-5</option>
+          {% for r in [5,4,3,2,1] %}<option value="{{ r }}">{{ r }} {{ '&#9733;'|safe * r }}</option>{% endfor %}
+        </select>
+        <input type="text" name="feedback" class="small-in" placeholder="Feedback (optional)" style="width:320px">
+        <button class="small" type="submit">Confirm &amp; rate</button>
+      </form>
+      <form method="post" action="/student/complaints/{{ c.complaint_id }}/reopen">
+        <button class="small ghost" type="submit">Not fixed - reopen</button>
+      </form>
+    </div>
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><p class="empty">You have not filed any complaints yet.</p></div>
+{% endfor %}
+{% endblock %}

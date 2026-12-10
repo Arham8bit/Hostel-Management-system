@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Gate History{% endblock %}
+{% block content %}
+<h1>Gate History</h1>
+<p class="sub">Every entry and exit recorded at the hostel gate &middot; {{ late_count }} late {{ 'entry' if late_count == 1 else 'entries' }}</p>
+
+<div class="card">
+{% if entries %}
+<table>
+  <tr><th>Time</th><th>Gate</th><th>Direction</th><th>Late?</th><th>Exemption</th><th>Reason</th></tr>
+  {% for e in entries %}
+  <tr>
+    <td class="nowrap">{{ e.event_time.strftime('%d %b %Y, %I:%M %p') }}</td>
+    <td>{{ e.gate_name }}</td>
+    <td>{{ e.direction }}</td>
+    <td>{% if e.is_late %}<span class="badge bad">Late</span>{% elif e.direction == 'IN' %}No{% else %}-{% endif %}</td>
+    <td>{% if e.is_late %}<span class="badge {{ 'ok' if e.exemption_status == 'Approved' else ('bad' if e.exemption_status == 'Rejected' else 'warn') }}">{{ e.exemption_status }}</span>{% else %}-{% endif %}</td>
+    <td class="muted">{{ e.late_reason or '-' }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No gate records yet.</p>{% endif %}
+</div>
+
+{% for e in entries if e.is_late and e.exemption_status in ('None', 'Rejected') %}
+<form class="card" method="post" action="/student/entries/{{ e.log_id }}/reason">
+  <h2>Give a reason for the late entry of {{ e.event_time.strftime('%d %b %H:%M') }}</h2>
+  <div class="fieldrow">
+    <div style="flex:3"><label>Reason</label><input type="text" name="reason" placeholder="Why were you late?" required></div>
+    <div style="flex:2"><label>Guardian email reference</label><input type="text" name="proof_ref" placeholder="e.g. email-guardian-2026-12-02" required></div>
+  </div>
+  <button type="submit">Submit reason</button>
+</form>
+{% endfor %}
+{% endblock %}

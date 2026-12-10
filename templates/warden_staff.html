@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<h1>Staff</h1>
+<p class="sub">Operational records only. HR and OPL keep master data</p>
+<div class="card">
+  <table>
+    <tr><th>Name</th><th>Category</th><th>Employment</th><th>Open jobs</th><th>Availability</th></tr>
+    {% for s in staff %}
+    <tr>
+      <td>{{ s.full_name }}<div class="muted">{{ s.phone }}</div></td>
+      <td>{{ s.staff_category }}</td>
+      <td>{{ s.employment_type }}{% if s.agency_ref %} ({{ s.agency_ref }}){% endif %}</td>
+      <td>{{ s.active_jobs }}</td>
+      <td>
+        <form method="post" action="/warden/staff/{{ s.staff_id }}/availability" class="inline">
+          <select name="status" class="small-sel">{% for a in ['Available','Busy','On Leave'] %}<option {{ 'selected' if a == s.availability_status }}>{{ a }}</option>{% endfor %}</select>
+          <button class="small ghost" type="submit">Save</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<form class="card" method="post" action="/warden/staff">
+  <h2>Add staff member</h2>
+  <div class="fieldrow">
+    <div><label>Full name</label><input type="text" name="full_name" required></div>
+    <div><label>CNIC</label><input type="text" name="cnic" maxlength="13" required></div>
+    <div><label>Phone</label><input type="text" name="phone" required></div>
+    <div><label>Category</label><select name="staff_category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="fieldrow" style="margin-top:12px">
+    <div><label>Employment</label><select name="employment_type"><option>OPL</option><option>IBA Payroll</option></select></div>
+    <div><label>Agency ref (OPL only)</label><input type="text" name="agency_ref"></div>
+    <div><label>Joined on</label><input type="date" name="joined_on" style="width:100%"></div>
+    <div><button class="small" type="submit">Add staff</button></div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Complaints{% endblock %}
+{% block content %}
+<h1>Complaints</h1>
+<p class="sub">Assign each complaint to an available staff member of the matching trade.</p>
+<div class="pills">
+  <a href="?flt=open" class="{{ 'on' if flt == 'open' }}">Open</a>
+  {% for s in statuses %}<a href="?flt={{ s }}" class="{{ 'on' if flt == s }}">{{ s }}</a>{% endfor %}
+  <a href="?flt=all" class="{{ 'on' if flt == 'all' }}">All</a>
+</div>
+
+{% for c in complaints %}
+<div class="card">
+  <div class="row">
+    <strong>#{{ c.complaint_id }} &middot; {{ c.category }} &middot; Room {{ c.room_number }} &middot; {{ c.student }}</strong>
+    <span><span class="badge {{ 'bad' if c.priority == 'High' else ('warn' if c.priority == 'Medium' else '') }}">{{ c.priority }}</span>
+      <span class="badge {{ 'ok' if c.status in ('Resolved','Closed') else ('bad' if c.status == 'Reopened' else 'warn') }}">{{ c.status }}</span></span>
+  </div>
+  <p>{{ c.description }}</p>
+  <p class="muted">Submitted {{ c.submitted_at.strftime('%d %b %Y, %I:%M %p') }}
+    {% if c.assigned_to %}&middot; Assigned to <strong>{{ c.assigned_to }}</strong>{% endif %}
+    {% if c.satisfaction_rating %}&middot; Rating {{ c.satisfaction_rating }}/5{% endif %}</p>
+  {% if c.complaint_id in eligible %}
+    {% if eligible[c.complaint_id] %}
+    <form method="post" action="/warden/complaints/{{ c.complaint_id }}/assign" class="inline">
+      <select name="staff_id" required>
+        <option value="">{{ 'Reassign to' if c.assigned_to else 'Assign to' }} ({{ staff_for[c.category] }})...</option>
+        {% for s in eligible[c.complaint_id] %}<option value="{{ s.staff_id }}">{{ s.full_name }}</option>{% endfor %}
+      </select>
+      <button class="small" type="submit">{{ 'Reassign' if c.assigned_to else 'Assign' }}</button>
+    </form>
+    {% elif not c.assigned_to %}<p class="muted">No available {{ staff_for[c.category]|lower }} right now.</p>{% endif %}
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><p class="empty">No complaints here.</p></div>
+{% endfor %}
+{% endblock %}

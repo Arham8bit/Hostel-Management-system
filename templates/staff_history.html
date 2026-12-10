@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My History{% endblock %}
+{% block content %}
+<h1>My Work History</h1>
+<p class="sub">Your performance as seen by hostel management.</p>
+
+<div class="grid">
+  <div class="card stat"><div class="num">{{ perf.total_assigned }}</div><div class="lbl">Complaints assigned</div></div>
+  <div class="card stat"><div class="num">{{ perf.total_resolved }}</div><div class="lbl">Resolved</div></div>
+  <div class="card stat"><div class="num">{{ perf.avg_resolution_hours if perf.avg_resolution_hours is not none else '-' }}</div><div class="lbl">Avg hours to resolve</div></div>
+  <div class="card stat"><div class="num">{{ perf.avg_rating if perf.avg_rating is not none else '-' }}</div><div class="lbl">Avg student rating (of 5)</div></div>
+</div>
+
+<div class="card">
+  <h2>Finished complaints</h2>
+  {% if done %}
+  <table>
+    <tr><th>#</th><th>Room</th><th>Category</th><th>Description</th><th>Resolved</th><th>Hours</th><th>Rating</th></tr>
+    {% for c in done %}
+    <tr><td>{{ c.complaint_id }}</td><td>{{ c.room_number }}</td><td>{{ c.category }}</td><td>{{ c.description }}</td>
+        <td>{{ c.resolved_at.strftime('%d %b %Y') }}</td><td>{{ c.hours_taken }}</td>
+        <td>{% if c.satisfaction_rating %}<span class="stars">{{ '&#9733;'|safe * c.satisfaction_rating }}</span>{% else %}<span class="muted">awaiting student</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="empty">No finished complaints yet.</p>{% endif %}
+</div>
+{% endblock %}

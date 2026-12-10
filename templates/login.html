@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Login - HMS{% endblock %}
+{% block content %}
+<form class="login card" method="post" action="/login">
+  <h1 style="text-align:center">Sign in</h1>
+  <p class="sub" style="text-align:center">Use your ERP (students) or staff ID</p>
+  <label for="account_type">Account type</label>
+  <select id="account_type" name="account_type">
+    <option value="student">Student</option>
+    <option value="staff">Staff / Warden</option>
+  </select>
+  <label for="user_id">ERP / Staff ID</label>
+  <input type="text" id="user_id" name="user_id" inputmode="numeric" placeholder="e.g. 30001" required autofocus>
+  <button type="submit" style="width:100%">Login</button>
+  <p class="hint">Demo IDs: student 30001, staff 2, warden 1</p>
+</form>
+{% endblock %}

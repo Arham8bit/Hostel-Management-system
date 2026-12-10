@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<h1>Welcome, {{ profile.full_name.split()[0] }}</h1>
+<p class="sub">ERP {{ profile.student_id }} &middot; {{ profile.status }}</p>
+
+<div class="two">
+  <div class="card">
+    <h2>My room</h2>
+    {% if allocation %}
+      <p class="big">{{ allocation.hostel_name }} &middot; Room {{ allocation.room_number }}</p>
+      <p class="muted">Floor {{ allocation.floor_no }} &middot; {{ allocation.room_type }} &middot; Academic year {{ allocation.academic_year }}</p>
+      <div class="badges">
+        <span class="badge {{ 'ok' if allocation.allocation_status == 'Active' else 'warn' }}">{{ allocation.allocation_status }}</span>
+        <span class="badge {{ 'ok' if allocation.fee_status != 'Pending' else 'warn' }}">Fee: {{ allocation.fee_status }}</span>
+        <span class="badge {{ 'ok' if allocation.rules_signed else 'warn' }}">{{ 'Rules signed' if allocation.rules_signed else 'Rules not signed' }}</span>
+      </div>
+      {% if allocation.allocation_status == 'Active' %}<a class="btn" href="/student/complaints/new">+ New complaint</a>{% endif %}
+    {% else %}<p class="empty">No room allocated yet.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Profile</h2>
+    <dl>
+      <dt>CNIC</dt><dd>{{ profile.cnic }}</dd>
+      <dt>Phone</dt><dd>{{ profile.phone }}</dd>
+      <dt>Email</dt><dd>{{ profile.email }}</dd>
+      <dt>Blood group</dt><dd>{{ profile.blood_group }}</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Guardians</h2>
+  <table><tr><th>Name</th><th>Relation</th><th>Phone</th><th>Email</th><th>Primary</th></tr>
+  {% for g in guardians %}
+    <tr><td>{{ g.full_name }}</td><td>{{ g.relationship }}</td><td>{{ g.phone }}</td><td>{{ g.email or '-' }}</td>
+        <td>{% if g.is_primary %}<span class="badge ok">Yes</span>{% else %}No{% endif %}</td></tr>
+  {% endfor %}</table>
+  <p class="muted" style="margin-top:12px">Open complaints: {{ counts.open_count }} of {{ counts.total }} total</p>
+</div>
+{% endblock %}

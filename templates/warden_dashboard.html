@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Warden Dashboard{% endblock %}
+{% block content %}
+<h1>{{ hostel.hostel_name }}</h1>
+<p class="sub">Warden: {{ user.name }} &middot; Curfew {{ hostel.curfew_time.strftime('%H:%M') }}</p>
+
+<div class="grid stat4">
+  <div class="card stat"><div class="num">{{ beds.occupied_beds }} / {{ beds.total_beds }}</div><div class="lbl">Beds occupied</div></div>
+  <div class="card stat"><div class="num">{{ beds.rooms_maintenance }}</div><div class="lbl">Rooms under maintenance</div></div>
+  <div class="card stat"><div class="num">{{ complaints.unassigned }}</div><div class="lbl">Unassigned complaints</div></div>
+  <div class="card stat"><div class="num">{{ pending }}</div><div class="lbl">Pending exemptions</div></div>
+</div>
+
+<div class="two">
+  <div class="card">
+    <h2>Needs attention</h2>
+    {% if attention %}
+    <ul class="attn">
+      {% for a in attention %}<li><a href="{{ a.link }}">{{ a.title }}</a><div class="muted">{{ a.detail }}</div></li>{% endfor %}
+    </ul>
+    {% else %}<p class="empty">Nothing waiting. All caught up.</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2>Quick actions</h2>
+    <div class="btnlist">
+      <a class="btn" href="/warden/students/new">Register student</a>
+      <a class="btn" href="/warden/complaints">Assign complaints</a>
+      <a class="btn" href="/warden/entries">Review exemptions</a>
+      <a class="btn" href="/warden/reports">View reports</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

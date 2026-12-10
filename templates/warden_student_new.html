@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Register Student{% endblock %}
+{% block content %}
+<h1>Register Student</h1>
+<p class="sub">Student and first (primary) guardian are saved together</p>
+<form method="post" action="/warden/students">
+<div class="two">
+  <div class="card">
+    <h2>Student</h2>
+    <div class="formgrid">
+      <div><label>ERP</label><input type="text" name="student_id" inputmode="numeric" required></div>
+      <div><label>Full name</label><input type="text" name="full_name" required></div>
+      <div><label>CNIC (13 digits)</label><input type="text" name="cnic" maxlength="13" required></div>
+      <div><label>Date of birth</label><input type="date" name="dob" required style="width:100%"></div>
+      <div><label>Gender</label><select name="gender"><option>Female</option><option>Male</option></select></div>
+      <div><label>Blood group</label><select name="blood">{% for b in blood_groups %}<option>{{ b }}</option>{% endfor %}</select></div>
+      <div><label>Phone</label><input type="text" name="phone" required></div>
+      <div><label>Email</label><input type="text" name="email" required></div>
+    </div>
+    <label>Home address</label><input type="text" name="address" required>
+    <label>Medical notes</label><textarea name="medical" rows="2" placeholder="optional"></textarea>
+  </div>
+  <div class="card">
+    <h2>Guardian</h2>
+    <label>Name</label><input type="text" name="g_name" required>
+    <label>Relationship</label><input type="text" name="g_relation" placeholder="Father, Mother..." required>
+    <label>CNIC</label><input type="text" name="g_cnic" maxlength="13" required>
+    <label>Phone</label><input type="text" name="g_phone" required>
+    <label>Email (used for late exemptions)</label><input type="text" name="g_email">
+    <button type="submit" style="width:100%;margin-top:22px">Register student</button>
+  </div>
+</div>
+</form>
+<p><a href="/warden/students">&larr; Back to students</a></p>
+{% endblock %}

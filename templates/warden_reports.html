@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Reports</div>
+{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<p class="sub">{{ hostel.hostel_name }}</p>
+
+<div class="two">
+<div class="card"><h2>Occupancy by floor</h2>
+  <table><tr><th>Floor</th><th>Rooms</th><th>Beds</th><th>Occupied</th><th>Occupancy</th></tr>
+  {% for f in by_floor %}<tr><td>{{ f.floor_no }}</td><td>{{ f.rooms }}</td><td>{{ f.beds }}</td><td>{{ f.occupied }}</td><td>{{ f.pct }}%</td></tr>{% endfor %}</table></div>
+
+<div class="card"><h2>Complaints by category</h2>
+  {% if by_category %}<table><tr><th>Category</th><th>Total</th><th>Resolved</th><th>Avg h</th><th>Rating</th></tr>
+  {% for c in by_category %}<tr><td>{{ c.category }}</td><td>{{ c.total }}</td><td>{{ c.resolved }}</td><td>{{ c.avg_hours if c.avg_hours is not none else '-' }}</td><td>{{ c.avg_rating if c.avg_rating is not none else '-' }}</td></tr>{% endfor %}</table>
+  {% else %}<p class="empty">No complaints yet.</p>{% endif %}</div>
+
+</div>
+<div class="two">
+<div class="card"><h2>Staff performance</h2>
+  {% if performance %}<table><tr><th>Staff</th><th>Assigned</th><th>Resolved</th><th>Avg h</th><th>Rating</th></tr>
+  {% for p in performance %}<tr><td>{{ p.full_name }}<div class="muted">{{ p.staff_category }}</div></td><td>{{ p.total_assigned }}</td><td>{{ p.total_resolved }}</td><td>{{ p.avg_resolution_hours if p.avg_resolution_hours is not none else '-' }}</td><td>{{ p.avg_rating if p.avg_rating is not none else '-' }}</td></tr>{% endfor %}</table>
+  {% else %}<p class="empty">No assigned work yet.</p>{% endif %}</div>
+
+<div class="card"><h2>Late arrivals (top 10)</h2>
+  {% if late %}<table><tr><th>Student</th><th>Late</th><th>Approved</th><th>Rejected</th><th>Pending</th><th>Unexcused</th></tr>
+  {% for l in late %}<tr><td>{{ l.full_name }}</td><td>{{ l.late_count }}</td><td>{{ l.approved }}</td><td>{{ l.rejected }}</td><td>{{ l.pending }}</td><td>{{ l.unexcused }}</td></tr>{% endfor %}</table>
+  {% else %}<p class="empty">No late arrivals.</p>{% endif %}</div>
+</div>
+{% endblock %}

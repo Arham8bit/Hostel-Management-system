@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}New Complaint{% endblock %}
+{% block content %}
+<h1>New Complaint</h1>
+{% if room %}
+<p class="sub">For your room: {{ room.hostel_name }}, Room {{ room.room_number }}</p>
+<div class="side">
+  <form class="card" method="post" action="/student/complaints">
+    <label for="category" style="margin-top:0">Type of problem</label>
+    <select id="category" name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+    <label for="priority">Priority</label>
+    <select id="priority" name="priority">{% for p in priorities %}<option {{ 'selected' if p == 'Medium' }}>{{ p }}</option>{% endfor %}</select>
+    <label for="description">Describe the problem</label>
+    <textarea id="description" name="description" rows="5" required></textarea>
+    <button type="submit">Submit complaint</button>
+    <p style="margin-top:16px"><a href="/student/complaints">&larr; Back to my complaints</a></p>
+  </form>
+  <div class="card">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>You submit the complaint for your room.</li>
+      <li>The warden assigns it to an available staff member of the matching trade.</li>
+      <li>Staff mark it In Progress, then Resolved.</li>
+      <li>You confirm the work and rate it, or reopen it if it is not fixed.</li>
+    </ol>
+  </div>
+</div>
+{% else %}
+<div class="card"><p class="empty">You need an active room allocation (with hostel rules signed) before you can file a complaint.</p></div>
+<p><a href="/student/complaints">&larr; Back to my complaints</a></p>
+{% endif %}
+{% endblock %}

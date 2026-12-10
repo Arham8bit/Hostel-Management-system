@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="row"><div><h1>Students</h1><p class="sub">Residents of {{ hostel.hostel_name }} and {{ hostel.gender_type|lower }} applicants without a room.</p></div>
+<a class="btn" href="/warden/students/new">+ Register student</a></div>
+
+<form method="get" class="inline" style="margin-bottom:14px">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search name or ERP" style="width:300px">
+  <select name="status">
+    <option value="">All statuses</option>
+    {% for s in ['Applicant','Resident','Left'] %}<option {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}
+  </select>
+  <button class="small" type="submit">Filter</button>
+</form>
+
+<div class="card">
+{% if students %}
+<table>
+  <tr><th>ERP</th><th>Name</th><th>Status</th><th>Room</th><th>Allocation</th><th>Fee</th><th></th></tr>
+  {% for s in students %}
+  <tr>
+    <td>{{ s.student_id }}</td><td>{{ s.full_name }}</td>
+    <td><span class="badge {{ 'ok' if s.status == 'Resident' else ('warn' if s.status == 'Applicant' else '') }}">{{ s.status }}</span></td>
+    <td>{{ s.room_number or '-' }}</td><td>{{ s.allocation_status or '-' }}</td><td>{{ s.fee_status or '-' }}</td>
+    <td><a class="btn small" style="background:#fff;color:var(--brand);border:1px solid var(--brand)" href="/warden/students/{{ s.student_id }}">Open</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">No students match.</p>{% endif %}
+</div>
+{% endblock %}

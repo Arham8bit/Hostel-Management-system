@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block content %}
+<h1>My Assigned Work</h1>
+<p class="sub">{{ me.full_name }} &middot; {{ me.staff_category }} &middot; {{ me.hostel_name }}</p>
+
+<div class="card">
+  <form method="post" action="/staff/availability" class="inline">
+    <strong>My availability:</strong>
+    <select name="status" class="small-sel">
+      {% for a in availability %}<option {{ 'selected' if a == me.availability_status }}>{{ a }}</option>{% endfor %}
+    </select>
+    <button class="small" type="submit">Save</button>
+    <span class="muted">Management can only assign work to staff who are Available.</span>
+  </form>
+</div>
+
+<div class="card">
+  {% if work %}
+  <table>
+    <tr><th>#</th><th>Room</th><th>Category</th><th>Description</th><th>Priority</th><th>Status</th><th>Action</th></tr>
+    {% for c in work %}
+    <tr>
+      <td>{{ c.complaint_id }}</td><td>{{ c.room_number }}</td><td>{{ c.category }}</td>
+      <td>{{ c.description }}</td>
+      <td><span class="badge {{ 'bad' if c.priority == 'High' else ('warn' if c.priority == 'Medium' else '') }}">{{ c.priority }}</span></td>
+      <td>{{ c.status }}</td>
+      <td>
+        {% if c.status in ('Assigned', 'Reopened') %}
+        <form method="post" action="/staff/complaints/{{ c.complaint_id }}/status">
+          <input type="hidden" name="new_status" value="In Progress">
+          <button class="small" type="submit">Start work</button></form>
+        {% elif c.status == 'In Progress' %}
+        <form method="post" action="/staff/complaints/{{ c.complaint_id }}/status">
+          <input type="hidden" name="new_status" value="Resolved">
+          <button class="small" type="submit">Mark resolved</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="empty">Nothing assigned to you right now.</p>{% endif %}
+</div>
+<p class="muted">High priority first. Staff can only move work forward: Start work &rarr; Mark resolved.</p>
+{% endblock %}

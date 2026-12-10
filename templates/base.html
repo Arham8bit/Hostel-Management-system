@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Hostel Management System{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">IBA Hostel Management</a>
+  {% if user %}
+  <nav>
+    {% if user.role == 'student' %}<a href="/student">Dashboard</a>
+      <a href="/student/complaints">My Complaints</a><a href="/student/entries">Gate History</a>
+    {% elif user.role == 'warden' %}<a href="/warden">Dashboard</a><a href="/warden/rooms">Rooms</a><a href="/warden/students">Students</a><a href="/warden/complaints">Complaints</a><a href="/warden/entries">Gate Logs</a><a href="/warden/staff">Staff</a><a href="/warden/reports">Reports</a>
+    {% else %}<a href="/staff">Dashboard</a><a href="/staff/history">My History</a>{% endif %}
+    <span class="who">{{ user.name }} ({{ user.role|capitalize }})</span>
+    <a class="btn-link" href="/logout">Logout</a>
+  </nav>
+  {% endif %}
+</header>
+<main class="container">
+  {% for m in flashes %}<div class="flash {{ m.kind }}">{{ m.text }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

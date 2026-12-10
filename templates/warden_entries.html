@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Gate Logs{% endblock %}
+{% block content %}
+<h1>Gate Logs &amp; Late Exemptions</h1>
+<p class="sub">{{ hostel.hostel_name }} &middot; curfew {{ hostel.curfew_time.strftime('%H:%M') }}</p>
+<div class="pills">
+  <a href="?flt=pending" class="{{ 'on' if flt == 'pending' }}">Pending</a>
+  <a href="?flt=late" class="{{ 'on' if flt == 'late' }}">Late</a>
+  <a href="?flt=all" class="{{ 'on' if flt == 'all' }}">All</a>
+</div>
+
+<div class="card">
+{% if entries %}
+<table>
+  <tr><th>Student</th><th>Time</th><th>Gate</th><th>Reason</th><th>Guardian email</th><th>Status</th><th>Decision</th></tr>
+  {% for e in entries %}
+  <tr>
+    <td>{{ e.full_name }}<div class="muted">{{ e.student_id }}</div></td>
+    <td class="nowrap">{{ e.event_time.strftime('%d %b %H:%M') }}</td>
+    <td>{{ e.gate_name }}<div class="muted">{{ e.direction }}</div></td>
+    <td>{{ e.late_reason or '-' }}</td>
+    <td class="muted">{{ e.exemption_proof_ref or '-' }}</td>
+    <td>{% if not e.is_late %}<span class="badge ok">On time</span>
+        {% elif e.exemption_status == 'None' %}<span class="badge bad">Unexcused</span>
+        {% else %}<span class="badge {{ 'ok' if e.exemption_status == 'Approved' else ('bad' if e.exemption_status == 'Rejected' else 'warn') }}">{{ e.exemption_status }}</span>{% endif %}</td>
+    <td>
+      {% if e.exemption_status == 'Pending' %}
+        <form method="post" action="/warden/entries/{{ e.log_id }}/review" class="inline">
+          <button class="small" name="decision" value="Approved" type="submit">Approve</button>
+          <button class="small ghost" name="decision" value="Rejected" type="submit">Reject</button>
+        </form>
+      {% elif e.reviewed_by %}<span class="muted">by {{ e.reviewed_by }}</span>
+      {% else %}-{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p class="empty">Nothing here.</p>{% endif %}
+</div>
+
+<form class="card" method="post" action="/warden/entries">
+  <h2>Record a gate event (gate machine)</h2>
+  <div class="fieldrow">
+    <div style="flex:2"><label>Student</label><select name="student_id" required><option value="">Resident...</option>
+      {% for r in residents %}<option value="{{ r.student_id }}">{{ r.full_name }} ({{ r.room_number }})</option>{% endfor %}</select></div>
+    <div><label>Gate</label><input type="text" name="gate_name" value="Main Gate" required></div>
+    <div><label>Direction</label><select name="direction"><option value="IN">IN</option><option value="OUT">OUT</option></select></div>
+    <div style="flex:2"><label>Time (blank = now)</label><input type="datetime-local" name="event_time" style="width:100%"></div>
+  </div>
+  <div class="inline" style="margin-top:14px">
+    <button class="small" type="submit">Record event</button>
+    <span class="muted">Late is flagged automatically by the database from the curfew.</span>
+  </div>
+</form>
+{% endblock %}

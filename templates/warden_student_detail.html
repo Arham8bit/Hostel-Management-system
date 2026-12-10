@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ s.full_name }}{% endblock %}
+{% block content %}
+<div class="row"><div><h1>{{ s.full_name }}</h1>
+  <p class="sub">ERP {{ s.student_id }} &middot; {{ s.gender }} &middot; {{ s.blood_group }} &middot; <span class="badge {{ 'ok' if s.status == 'Resident' else 'warn' }}">{{ s.status }}</span></p></div>
+  <a href="/warden/students">&larr; All students</a></div>
+
+<div class="two">
+<form class="card" method="post" action="/warden/students/{{ s.student_id }}/update">
+  <h2>Details</h2>
+  <p class="muted">CNIC {{ s.cnic }} &middot; Born {{ s.date_of_birth.strftime('%d %b %Y') }}</p>
+  <div class="fieldrow">
+    <div><label>Phone</label><input type="text" name="phone" value="{{ s.phone }}" required></div>
+    <div><label>Email</label><input type="text" name="email" value="{{ s.email }}" required></div>
+  </div>
+  <label>Home address</label><input type="text" name="home_address" value="{{ s.home_address }}" required>
+  <label>Medical notes</label><textarea name="medical_notes" rows="2">{{ s.medical_notes or '' }}</textarea>
+  <button class="small ghost" type="submit" style="margin-top:12px">Save changes</button>
+</form>
+<div class="card">
+  <h2>Room allocation</h2>
+  {% if open_alloc %}
+    <p>Current: <strong>{{ open_alloc.room_number }}</strong> &middot; {{ open_alloc.academic_year }} &middot;
+      <span class="badge {{ 'ok' if open_alloc.allocation_status == 'Active' else 'warn' }}">{{ open_alloc.allocation_status }}</span>
+      {% if not open_alloc.rules_signed %}<span class="muted">(rules not signed)</span>{% endif %}
+      &middot; Fee: {{ open_alloc.fee_status }}</p>
+    {% if mine %}
+    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+    <div class="inline" style="gap:18px">
+      {% if open_alloc.allocation_status == 'Pending' %}
+        <form method="post" action="/warden/students/{{ s.student_id }}/sign-rules"><button class="small" type="submit">Rules signed</button></form>
+        <form method="post" action="/warden/students/{{ s.student_id }}/cancel"><button class="small ghost" type="submit">Cancel allocation</button></form>
+      {% else %}
+        <form method="post" action="/warden/students/{{ s.student_id }}/transfer" class="inline">
+          <select name="new_room_id" required>
+            <option value="">Move to room...</option>
+            {% for r in free_rooms if r.room_number != open_alloc.room_number %}<option value="{{ r.room_id }}">{{ r.room_number }} ({{ r.room_type }}, {{ r.free_beds }} free)</option>{% endfor %}
+          </select>
+          <button class="small" type="submit">Transfer</button>
+        </form>
+        <form method="post" action="/warden/students/{{ s.student_id }}/checkout"><button class="small ghost" type="submit">Check out</button></form>
+      {% endif %}
+      <form method="post" action="/warden/students/{{ s.student_id }}/fee" class="inline">
+        <select name="fee_status">{% for f in ['Paid','Pending','Waived'] %}<option {{ 'selected' if f == open_alloc.fee_status }}>{{ f }}</option>{% endfor %}</select>
+        <button class="small ghost" type="submit">Update fee</button>
+      </form>
+    </div>
+    {% else %}<p class="muted">This allocation belongs to another hostel.</p>{% endif %}
+  {% elif s.gender != hostel.gender_type %}
+    <p class="empty">{{ s.gender }} student - cannot be placed in the {{ hostel.gender_type|lower }} hostel.</p>
+  {% elif free_rooms %}
+    <form method="post" action="/warden/students/{{ s.student_id }}/allocate" class="inline">
+      <select name="room_id" required><option value="">Choose room...</option>
+        {% for r in free_rooms %}<option value="{{ r.room_id }}">{{ r.room_number }} ({{ r.room_type }}, {{ r.free_beds }} free)</option>{% endfor %}
+      </select>
+      <input type="text" name="academic_year" value="{{ year }}" style="width:100px">
+      <select name="fee_status"><option>Pending</option><option>Paid</option><option>Waived</option></select>
+      <span class="checkrow"><input type="checkbox" name="rules_signed" id="rs"> <label for="rs">Hostel rules signed</label></span>
+      <button class="small" type="submit">Allocate</button>
+    </form>
+    <p class="muted">Without signed rules the allocation stays Pending.</p>
+  {% else %}<p class="empty">No rooms with free beds right now.</p>{% endif %}
+</div>
+
+</div>
+<div class="two">
+<div class="card">
+  <h2>Guardians (max 2)</h2>
+  <table><tr><th>Name</th><th>Relation</th><th>Phone</th><th>Primary</th></tr>
+  {% for g in guardians %}<tr><td>{{ g.full_name }}</td><td>{{ g.relationship }}</td><td>{{ g.phone }}</td><td>{% if g.is_primary %}<span class="badge ok">Yes</span>{% else %}No{% endif %}</td></tr>{% endfor %}
+  </table>
+  {% if guardians|length < 2 %}
+  <details style="margin-top:10px"><summary>+ Add guardian</summary>
+    <form method="post" action="/warden/students/{{ s.student_id }}/guardian" class="formgrid">
+      <div><label>Name</label><input type="text" name="full_name" required></div>
+      <div><label>Relationship</label><input type="text" name="relationship" required></div>
+      <div><label>CNIC</label><input type="text" name="cnic" maxlength="13" required></div>
+      <div><label>Phone</label><input type="text" name="phone" required></div>
+      <div><label>Email</label><input type="text" name="email"></div>
+      <div><button class="small" type="submit">Add guardian</button></div>
+    </form>
+  </details>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Allocation history</h2>
+  {% if history %}
+  <table><tr><th>Room</th><th>Year</th><th>Status</th><th>In</th><th>Out</th></tr>
+  {% for a in history %}<tr><td>{{ a.room_number }}</td><td>{{ a.academic_year }}</td>
+    <td><span class="badge {{ 'ok' if a.allocation_status == 'Active' else ('warn' if a.allocation_status == 'Pending' else '') }}">{{ a.allocation_status }}</span></td>
+    <td>{{ a.check_in_date.strftime('%d %b %Y') if a.check_in_date else '-' }}</td>
+    <td>{{ a.check_out_date.strftime('%d %b %Y') if a.check_out_date else '-' }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p class="empty">No allocations yet.</p>{% endif %}
+</div>
+</div>
+{% endblock %}

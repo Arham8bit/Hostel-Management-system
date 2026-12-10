@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Rooms{% endblock %}
+{% block content %}
+<h1>Rooms &amp; Occupancy</h1>
+<p class="sub">{{ hostel.hostel_name }}</p>
+
+<div class="card">
+  <table>
+    <tr><th>Room</th><th>Floor</th><th>Type</th><th>Occupied</th><th>Status</th><th>Residents</th><th>Maintenance</th></tr>
+    {% for r in rooms %}
+    <tr>
+      <td><strong>{{ r.room_number }}</strong></td><td>{{ r.floor_no }}</td><td>{{ r.room_type }}</td>
+      <td>{{ r.occupied }} / {{ r.capacity }}</td>
+      <td><span class="badge {{ 'ok' if r.effective_status == 'Available' else ('bad' if r.effective_status == 'Under Maintenance' else 'warn') }}">{{ r.effective_status }}</span></td>
+      <td class="muted">{{ r.residents or '-' }}</td>
+      <td>
+        <form method="post" action="/warden/rooms/{{ r.room_id }}/status">
+          {% if r.room_status == 'Available' %}
+            <input type="hidden" name="new_status" value="Under Maintenance"><button class="small ghost" type="submit">Mark maintenance</button>
+          {% else %}
+            <input type="hidden" name="new_status" value="Available"><button class="small" type="submit">Mark available</button>
+          {% endif %}
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="two">
+  <form class="card" method="post" action="/warden/rooms">
+    <h2>Add a room</h2>
+    <div class="fieldrow">
+      <div style="flex:2"><label>Room number</label><input type="text" name="room_number" placeholder="e.g. G-301" required></div>
+      <div><label>Floor</label><input type="number" name="floor_no" min="0" max="{{ hostel.total_floors }}" required style="width:100%"></div>
+      <div><label>Type</label><select name="room_type">{% for t in room_types %}<option>{{ t }}</option>{% endfor %}</select></div>
+    </div>
+    <button class="small" type="submit" style="margin-top:14px">Add room</button>
+    <p class="muted">Capacity follows the type: Single 1, Double 2, Triple 3</p>
+  </form>
+  <form class="card" method="post" action="/warden/hostel">
+    <h2>Hostel settings</h2>
+    <div class="fieldrow">
+      <div><label>Curfew</label><input type="time" name="curfew_time" value="{{ hostel.curfew_time.strftime('%H:%M') }}" required style="width:100%"></div>
+      <div style="flex:2"><label>Office phone</label><input type="text" name="contact_phone" value="{{ hostel.contact_phone or '' }}"></div>
+    </div>
+    <button class="small" type="submit" style="margin-top:14px">Save</button>
+    <p class="muted">The curfew is used to flag late entries automatically.</p>
+  </form>
+</div>
+{% endblock %}
